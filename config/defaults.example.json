@@ -1,0 +1,9 @@
+{
+  "cloud": false,
+  "permissions": "Ask before acting",
+  "textModel": "openai/gpt-oss-20b",
+  "imageModel": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+  "microphone": false,
+  "screen": false,
+  "speech": false
+}

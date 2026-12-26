@@ -1,0 +1,11 @@
+# Provider review · 24 December 2026
+
+Groq hosts the default text model openai/gpt-oss-20b. This uses Groq's API only. There is no direct OpenAI integration. Groq's [limits table](https://console.groq.com/docs/rate-limits) lists 10 RPM, 100 RPD, 8K TPM and 200K TPD on the free plan for this model. Account limits can differ. [Model changes](https://console.groq.com/docs/changelog) rule out assuming older Llama defaults remain available. [Whisper Turbo](https://console.groq.com/docs/model/whisper-large-v3-turbo) is an audio transcription option, currently omitted to keep audio local. The app streams text answers. It never dispatches model tool calls.
+
+NVIDIA's [Nano Omni](https://build.nvidia.com/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning) supports images, video, audio, text and function calling. Its [hosted API](https://docs.api.nvidia.com/nim/reference/nvidia-nemotron-3-nano-omni-30b-a3b-reasoning-infer) documents image data URLs and streaming. [Super VL](https://docs.api.nvidia.com/nim/reference/nvidia-nemotron-3_5-super-vl-120b-a12b) is a larger candidate for documents and visual reasoning. Nano is the first candidate, pending an actual account test. No comparative performance claim. [Trial limits](https://forums.developer.nvidia.com/t/cannot-find-the-amount-of-credits-left-on-nim-api/337051) can vary. Free access for this user is unverified.
+
+Cloud access starts off. Keeping it off prevents all inference requests. Browser searches are separate outbound actions and always need approval. Before enabling cloud check account billing. No fallback, retries or automatic screen uploads. A failed request imposes backoff, with a one-minute cooldown after three failures. Usage counters depend on provider responses. SSE tests use fake HTTP responses. No live API request has been made.
+
+[Microsoft Windows Desktop SDK](https://learn.microsoft.com/en-us/dotnet/core/project-sdk/msbuild-props-desktop) supports the WPF shell. [Windows SAPI](https://learn.microsoft.com/en-us/previous-versions/windows/desktop/ms720590(v=vs.85)) provides local dictation without a package download.
+## Beta update
+Live Groq history and OCR tests passed. Nano Omni timed out and alternate NVIDIA requests were rejected. Default screen mode sends OCR text to Groq only on explicit approval. Live AI uses limited recurring consent per window. See README.md.

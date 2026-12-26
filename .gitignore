@@ -1,0 +1,9 @@
+bin/
+obj/
+.vs/
+releases/
+*.local.*
+*.db*
+*.user
+*.wav
+.env*
