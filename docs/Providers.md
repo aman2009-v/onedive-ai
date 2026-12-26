@@ -1,11 +1,30 @@
-# Provider review · 24 December 2026
+# Optional provider integrations
 
-Groq hosts the default text model openai/gpt-oss-20b. This uses Groq's API only. There is no direct OpenAI integration. Groq's [limits table](https://console.groq.com/docs/rate-limits) lists 10 RPM, 100 RPD, 8K TPM and 200K TPD on the free plan for this model. Account limits can differ. [Model changes](https://console.groq.com/docs/changelog) rule out assuming older Llama defaults remain available. [Whisper Turbo](https://console.groq.com/docs/model/whisper-large-v3-turbo) is an audio transcription option, currently omitted to keep audio local. The app streams text answers. It never dispatches model tool calls.
+OneDive 0.2.1 beta supports optional remote requests to two providers. This page describes the implemented routes, not provider availability, pricing, account entitlements, or a guarantee that a model will work.
 
-NVIDIA's [Nano Omni](https://build.nvidia.com/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning) supports images, video, audio, text and function calling. Its [hosted API](https://docs.api.nvidia.com/nim/reference/nvidia-nemotron-3-nano-omni-30b-a3b-reasoning-infer) documents image data URLs and streaming. [Super VL](https://docs.api.nvidia.com/nim/reference/nvidia-nemotron-3_5-super-vl-120b-a12b) is a larger candidate for documents and visual reasoning. Nano is the first candidate, pending an actual account test. No comparative performance claim. [Trial limits](https://forums.developer.nvidia.com/t/cannot-find-the-amount-of-credits-left-on-nim-api/337051) can vary. Free access for this user is unverified.
+## Implemented routes
 
-Cloud access starts off. Keeping it off prevents all inference requests. Browser searches are separate outbound actions and always need approval. Before enabling cloud check account billing. No fallback, retries or automatic screen uploads. A failed request imposes backoff, with a one-minute cooldown after three failures. Usage counters depend on provider responses. SSE tests use fake HTTP responses. No live API request has been made.
+| Request | Provider endpoint | Default model identifier |
+| --- | --- | --- |
+| Text chat and recognized screen text | Groq chat completions API | `openai/gpt-oss-20b` |
+| Image input | NVIDIA chat completions API | `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` |
 
-[Microsoft Windows Desktop SDK](https://learn.microsoft.com/en-us/dotnet/core/project-sdk/msbuild-props-desktop) supports the WPF shell. [Windows SAPI](https://learn.microsoft.com/en-us/previous-versions/windows/desktop/ms720590(v=vs.85)) provides local dictation without a package download.
-## Beta update
-Live Groq history and OCR tests passed. Nano Omni timed out and alternate NVIDIA requests were rejected. Default screen mode sends OCR text to Groq only on explicit approval. Live AI uses limited recurring consent per window. See README.md.
+The `openai/` prefix is part of the configured model identifier sent to Groq; this code sends that request to Groq and does not call the OpenAI API. Model identifiers can be changed in Settings. The default values and request endpoints are in [`src/Cloud.cs`](../src/Cloud.cs), and example settings are in [`config/defaults.example.json`](../config/defaults.example.json).
+
+## Enable and review
+
+1. Start with cloud disabled. Keeping it disabled prevents provider inference requests.
+2. In Settings, enter a key obtained from the relevant provider and save it. Keys are protected with Windows current-user DPAPI in the local OneDive data directory. Do not place keys in configuration files, source, issue reports, or test fixtures ([`src/Cloud.cs`](../src/Cloud.cs)).
+3. Enable cloud for the session and choose the request type. Groq receives text. NVIDIA image mode sends an image along with the text prompt.
+4. Review the confirmation preview before approving. A request can include the prompt and recent conversation. Screen text or images are included only through screen flows and their approval/grant controls. Provider services receive and process submitted data; usage can incur charges.
+
+Supervised mode may send eligible typed chat to Groq without a separate prompt after cloud is enabled. Screen sharing still has separate consent. Ask before acting prompts for cloud requests. See [Architecture and data flows](Architecture.md) for approval scope and privacy boundaries.
+
+## Boundaries and validation
+
+- Model output is streamed as text. The application does not send tool definitions or execute provider-generated actions ([`src/Cloud.cs`](../src/Cloud.cs)).
+- The implementation does not document or promise provider rate limits, free-tier access, model availability, retries that succeed, or fallback to another provider. Provider errors and timeouts can occur.
+- The default automated checks use a fake HTTP handler. They test request routing, simulated streaming, and error paths; they do not contact either provider ([`tests/Program.cs`](../tests/Program.cs)).
+- Live provider scenarios are separate and require a Windows desktop, valid provider keys, and network access. NVIDIA image analysis is experimental and should not be relied on for critical work ([`tests/Live.cs`](../tests/Live.cs)).
+
+Before enabling a provider, confirm the current terms, billing, data handling, and model access directly with that provider. This repository does not guarantee that a particular account is free or that a previously available model remains available.
